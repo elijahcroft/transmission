@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080c" />
+  <title>Transmission — AI Sci-Fi Story Generator</title>
+
+  <!-- PWA / install -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Transmission" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="starfield" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">◈</span>
+      <span class="brand-name">TRANSMISSION</span>
+      <span class="brand-sub">oracle of unwritten worlds</span>
+    </div>
+    <div class="top-actions">
+      <button id="ledgerBtn" class="icon-btn" title="API usage" aria-label="API usage">Σ</button>
+      <button id="libraryBtn" class="icon-btn" title="Library" aria-label="Library">▤</button>
+      <button id="settingsBtn" class="icon-btn settings-cog" title="Settings" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Console / controls -->
+    <section class="console" aria-label="Story controls">
+      <div class="field">
+        <label for="premise">Premise</label>
+        <textarea id="premise" rows="4"
+          placeholder="e.g. A generation ship's crew discovers the stars outside have never moved — they never left Earth orbit."></textarea>
+      </div>
+
+      <div class="dials">
+        <div class="field">
+          <label for="genre">Sub-genre</label>
+          <select id="genre"></select>
+        </div>
+        <div class="field">
+          <label for="tone">Tone</label>
+          <select id="tone"></select>
+        </div>
+        <div class="field">
+          <label for="length">Length</label>
+          <select id="length"></select>
+        </div>
+      </div>
+
+      <label class="toggle" for="deepMode">
+        <input type="checkbox" id="deepMode" />
+        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        <span class="toggle-label">Deep plan <span class="toggle-sub">— richer, a bit slower</span></span>
+      </label>
+
+      <div class="img-controls">
+        <label class="toggle" for="coverToggle">
+          <input type="checkbox" id="coverToggle" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span class="toggle-label">Cover image</span>
+        </label>
+        <label class="inline-count" for="inlineCount">
+          <span>Inline scenes</span>
+          <select id="inlineCount">
+            <option value="0">0</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="toggle" for="narrateMode">
+        <input type="checkbox" id="narrateMode" />
+        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        <span class="toggle-label">Narrate <span class="toggle-sub">— make the voice too</span></span>
+      </label>
+
+      <div class="actions">
+        <button id="generateBtn" class="primary">Transmit</button>
+        <button id="stopBtn" class="ghost" hidden>Halt</button>
+        <button id="surpriseBtn" class="ghost" title="Random premise">Conjure</button>
+      </div>
+
+      <p id="status" class="status" role="status"></p>
+    </section>
+
+    <!-- Reading pane -->
+    <section class="reader" aria-label="Generated story">
+      <div class="reader-tools">
+        <button id="playBtn" class="ghost" disabled title="Full-screen play: narration + images + follow-along">🎬 Play</button>
+        <button id="readBtn" class="ghost" disabled>▶ Read aloud</button>
+        <button id="pauseBtn" class="ghost" hidden>❚❚ Pause</button>
+        <button id="stopReadBtn" class="ghost" hidden>■ Stop</button>
+        <select id="voice" class="voice-select" title="Narrator voice" disabled></select>
+        <span class="spacer"></span>
+        <button id="illustrateBtn" class="ghost" disabled title="Generate images for this story">🖼 Illustrate</button>
+        <button id="saveBtn" class="ghost" disabled title="Save to library">★ Save</button>
+        <button id="audioBtn" class="ghost" disabled title="Download narration as MP3">⬇ Audio</button>
+        <button id="copyBtn" class="ghost" disabled>⧉ Copy</button>
+      </div>
+      <article id="story" class="story">
+        <div class="empty-state">
+          <p class="empty-glyph">◈</p>
+          <p>The channel is silent.</p>
+          <p class="empty-hint">Inscribe a premise, then <strong>Transmit</strong>.</p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Play mode (full-screen narrated viewer) -->
+  <div id="playOverlay" class="play-overlay" hidden>
+    <div class="play-stage-wrap" id="playStageWrap" aria-hidden="true">
+      <div id="playStageA" class="play-stage"></div>
+      <div id="playStageB" class="play-stage"></div>
+      <div class="play-leak"></div>
+      <div class="play-scrim"></div>
+    </div>
+    <button id="playCloseBtn" class="icon-btn play-close" title="Close (Esc)" aria-label="Close">✕</button>
+    <div id="playStatus" class="play-status" role="status"></div>
+    <div class="play-content">
+      <div id="playText" class="play-text"></div>
+      <div class="play-bar">
+        <button id="playToggleBtn" class="icon-btn play-toggle" title="Play / pause">❚❚</button>
+      </div>
+    </div>
+    <audio id="playAudio"></audio>
+  </div>
+
+  <!-- Ledger (API usage) -->
+  <div id="ledgerOverlay" class="overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ledgerTitle">
+      <div class="modal-lib-head">
+        <h2 id="ledgerTitle">The Ledger</h2>
+        <button id="closeLedgerBtn" class="ghost">Close</button>
+      </div>
+      <div id="ledgerBody" class="ledger"></div>
+      <p class="hint">Estimated from token counts and per-unit prices — close to your bill, not exact. Real usage: Anthropic at platform.claude.com, OpenAI at platform.openai.com.</p>
+      <div class="modal-actions">
+        <button id="resetLedgerBtn" class="ghost">Reset ledger</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Library dialog -->
+  <div id="libraryOverlay" class="overlay" hidden>
+    <div class="modal modal-lib" role="dialog" aria-modal="true" aria-labelledby="libTitle">
+      <div class="modal-lib-head">
+        <h2 id="libTitle">Library</h2>
+        <button id="closeLibraryBtn" class="ghost">Close</button>
+      </div>
+      <div id="libList" class="lib-list"></div>
+    </div>
+  </div>
+
+  <!-- Settings dialog -->
+  <div id="settingsOverlay" class="overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <h2 id="settingsTitle">Settings</h2>
+
+      <div class="field">
+        <label for="apiKey">Anthropic API key</label>
+        <input id="apiKey" type="password" placeholder="sk-ant-..." autocomplete="off" spellcheck="false" />
+        <p class="hint">Stored only in this browser (localStorage). Never sent anywhere except directly to Anthropic.</p>
+      </div>
+
+      <div class="field">
+        <label for="model">Story model <span class="lbl-note">— Anthropic</span></label>
+        <select id="model">
+          <option value="claude-opus-4-8">Claude Opus 4.8 — best quality (~10¢/story)</option>
+          <option value="claude-sonnet-4-6">Claude Sonnet 4.6 — faster &amp; cheaper (~6¢)</option>
+          <option value="claude-haiku-4-5">Claude Haiku 4.5 — quick drafts (~2¢)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="openaiKey">OpenAI API key <span class="lbl-note">— realistic narration</span></label>
+        <input id="openaiKey" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false" />
+        <p class="hint">Optional. Powers the lifelike "Read aloud" voice and the images. Stored only in this browser, sent only to OpenAI. Without it, read-aloud uses your browser's built-in voice.</p>
+      </div>
+
+      <div class="dials">
+        <div class="field">
+          <label for="imgModel">Image model <span class="lbl-note">— OpenAI</span></label>
+          <select id="imgModel">
+            <option value="gpt-image-2">gpt-image-2 — latest (~4–8¢)</option>
+            <option value="gpt-image-1.5">gpt-image-1.5 (~4–9¢)</option>
+            <option value="gpt-image-1-mini">gpt-image-1-mini — cheapest (~1–4¢)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="imgQuality">Image quality</label>
+          <select id="imgQuality">
+            <option value="low">Low — cheapest</option>
+            <option value="medium">Medium — balanced</option>
+            <option value="high">High — best</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="imgStyle">Art style</label>
+        <select id="imgStyle">
+          <option value="cartoon">Cartoon / comic</option>
+          <option value="anime">Anime</option>
+          <option value="storybook">Storybook watercolor</option>
+          <option value="pixar">3D animated</option>
+          <option value="pulp">Retro pulp sci-fi</option>
+          <option value="cinematic">Cinematic painterly</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="pexelsKey">Pexels API key <span class="lbl-note">— optional, stock images in Play mode</span></label>
+        <input id="pexelsKey" type="password" placeholder="(free from pexels.com/api)" autocomplete="off" spellcheck="false" />
+        <p class="hint">Optional. Adds free stock photos to the Play-mode slideshow. Stored only in this browser. Sci-fi scenes rarely match stock well — your AI images carry the look.</p>
+      </div>
+
+      <label class="toggle" for="motionToggle" style="margin: 2px 0 18px;">
+        <input type="checkbox" id="motionToggle" />
+        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        <span class="toggle-label">Image motion <span class="toggle-sub">— living stills &amp; parallax</span></span>
+      </label>
+
+      <div class="modal-actions">
+        <button id="saveSettingsBtn" class="primary">Save</button>
+        <button id="closeSettingsBtn" class="ghost">Close</button>
+      </div>
+      <p id="settingsStatus" class="hint"></p>
+      <p class="hint">Prefer a file? Put your keys in <code>keys.js</code> in the app folder (gitignored, loads automatically). Keys there override anything saved here.</p>
+    </div>
+  </div>
+
+  <script src="keys.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

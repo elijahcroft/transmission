@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none" stroke="#d8c79a" stroke-width="1">
+  <!-- concentric rings -->
+  <circle cx="300" cy="300" r="292"/>
+  <circle cx="300" cy="300" r="250"/>
+  <circle cx="300" cy="300" r="174"/>
+  <circle cx="300" cy="300" r="116"/>
+  <circle cx="300" cy="300" r="54"/>
+  <!-- tick rings (dashed = evenly spaced graduations) -->
+  <circle cx="300" cy="300" r="271" stroke-dasharray="1.5 11"/>
+  <circle cx="300" cy="300" r="232" stroke-dasharray="2 28"/>
+  <circle cx="300" cy="300" r="145" stroke-dasharray="1 7"/>
+  <!-- nested squares -->
+  <rect x="126" y="126" width="348" height="348"/>
+  <rect x="126" y="126" width="348" height="348" transform="rotate(45 300 300)"/>
+  <!-- vesica triangles -->
+  <path d="M300 26 L537 437 L63 437 Z"/>
+  <path d="M300 574 L63 163 L537 163 Z"/>
+  <!-- spokes -->
+  <line x1="300" y1="8" x2="300" y2="592"/>
+  <line x1="8" y1="300" x2="592" y2="300"/>
+  <line x1="93" y1="93" x2="507" y2="507"/>
+  <line x1="507" y1="93" x2="93" y2="507"/>
+  <!-- nodes -->
+  <g fill="#d8c79a" stroke="none">
+    <circle cx="300" cy="54" r="3.5"/>
+    <circle cx="300" cy="546" r="3.5"/>
+    <circle cx="54" cy="300" r="3.5"/>
+    <circle cx="546" cy="300" r="3.5"/>
+    <circle cx="300" cy="300" r="4.5"/>
+  </g>
+</svg>
