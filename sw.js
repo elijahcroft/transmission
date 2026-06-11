@@ -2,7 +2,7 @@
    Network-first so updates always show when online; cached shell when offline.
    Cross-origin requests (Anthropic / OpenAI APIs) bypass the worker entirely. */
 
-const CACHE = 'transmission-v1';
+const CACHE = 'transmission-v2';
 const SHELL = [
   './',
   './index.html',
